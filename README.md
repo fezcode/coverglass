@@ -19,7 +19,7 @@ The glass follows the Windows 11 *Acrylic* material: blur, a tint layer and a ba
 You need Windows 10 or 11 and the Spotify desktop app from [spotify.com](https://www.spotify.com/download/windows/). The Microsoft Store build is sandboxed and can't be themed.
 
 ```powershell
-git clone https://github.com/<you>/coverglass
+git clone https://github.com/fezcode/coverglass
 cd coverglass
 powershell -ExecutionPolicy Bypass -File .\install.ps1
 ```
@@ -59,7 +59,7 @@ What happens when you run `install.ps1`:
 At runtime `theme.js` waits for that `Spicetify` object, then:
 
 - **Backdrop**: subscribes to `Spicetify.Player`'s `songchange` event and sets the cover URL as the `--cg-image` CSS variable. A fixed, blurred `body::before` layer in `user.css` paints it.
-- **Caption buttons**: tells Spotify's native shell to hide its window buttons (`ControlMessageAPI` → `setButtonsVisibility`) and wires the replacement buttons to `FocusMainWindowAPI`'s window-state client (minimize / maximize / restore / close).
+- **Caption buttons**: tells Spotify's native shell to hide its window buttons (`ControlMessageAPI` â†’ `setButtonsVisibility`) and wires the replacement buttons to `FocusMainWindowAPI`'s window-state client (minimize / maximize / restore / close).
   - Hidden native buttons still claim the top-right corner in Windows' hit-test, which would swallow hover. So the theme also pins Spotify's native title-bar height to 1px (`updateTitlebarHeight`), and re-pins it whenever Spotify resets it on startup or zoom.
   - If those internal APIs ever disappear, it leaves Spotify's native buttons alone.
 
