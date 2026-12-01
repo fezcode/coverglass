@@ -15,7 +15,8 @@
   --cg-tint: rgba(30, 30, 30, 0.6);          /* wash over the album art */
   --cg-noise-opacity: 0.025;                 /* 0 to disable grain */
   --cg-panel: rgba(36, 36, 36, 0.34);        /* sidebar / main view / player */
-  --cg-panel-strong: rgba(44, 44, 44, 0.82); /* menus, popovers, dialogs */
+  --cg-panel-strong: rgba(44, 44, 44, 0.82); /* known menus/popovers (these also get backdrop blur) */
+  --cg-surface: rgba(40, 40, 40, 0.94);      /* any other floating surface (no blur guaranteed) */
   --cg-fill: rgba(255, 255, 255, 0.06);      /* buttons, inputs (Fluent "control fill") */
   --cg-fill-hover: rgba(255, 255, 255, 0.09);
   --cg-fill-press: rgba(255, 255, 255, 0.04);
@@ -81,14 +82,27 @@ body::after {
   --background-base: transparent;
   --background-highlight: var(--cg-fill);
   --background-press: var(--cg-fill-press);
-  /* "elevated" is used for round icon buttons (home, avatar, +) as well as menus;
-     keep it a light glass fill here, menus get an explicit strong surface below */
-  --background-elevated-base: var(--cg-fill);
-  --background-elevated-highlight: var(--cg-fill-hover);
-  --background-elevated-press: var(--cg-fill-press);
+  /* "elevated" is every floating surface (menus, Your Updates, popovers we don't know
+     by name): keep it dense enough to read even where no backdrop blur applies.
+     The round icon buttons that also use it get a light fill via the scoped rule below. */
+  --background-elevated-base: var(--cg-surface);
+  --background-elevated-highlight: rgba(64, 64, 64, 0.95);
+  --background-elevated-press: rgba(52, 52, 52, 0.95);
   --background-tinted-base: rgba(255, 255, 255, 0.07);
   --background-tinted-highlight: rgba(255, 255, 255, 0.11);
   --background-tinted-press: rgba(255, 255, 255, 0.05);
+}
+
+/* Round icon buttons in the top bar and library header (home, avatar, +, …, expand)
+   draw with "elevated"; in these two areas only, make it a light glass fill.
+   Menus are portaled to <body>, so they keep the dense surface above. */
+.Root__globalNav,
+.Root__globalNav *,
+.main-yourLibraryX-header,
+.main-yourLibraryX-header * {
+  --background-elevated-base: var(--cg-fill) !important;
+  --background-elevated-highlight: var(--cg-fill-hover) !important;
+  --background-elevated-press: var(--cg-fill-press) !important;
 }
 
 /* ---------- 4. Glass panels ---------- */
@@ -231,11 +245,12 @@ body::after {
 }
 
 /* ---------- Menus, popovers, tooltips, dialogs: strong acrylic ---------- */
-/* Only real floating surfaces: role="listbox"/"dialog" are also used by inline
-   chip rows and panels, which must stay flat. */
+/* Only real floating surfaces. Not role="listbox"/"dialog": those also mark inline
+   chip rows and panels, which must stay flat. role="menu" is safe. */
 .main-contextMenu-menu,
 .main-contextMenu-tippy,
 .tippy-box,
+[role="menu"],
 .GenericModal {
   background-color: var(--cg-panel-strong) !important;
   backdrop-filter: blur(40px) saturate(1.5);
