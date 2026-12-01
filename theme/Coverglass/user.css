@@ -95,12 +95,11 @@ body::after {
 }
 
 /* Round icon buttons in the top bar and library header (home, avatar, +, …, expand)
-   draw with "elevated"; in these two areas only, make it a light glass fill.
-   Menus are portaled to <body>, so they keep the dense surface above. */
-.Root__globalNav,
-.Root__globalNav *,
-.main-yourLibraryX-header,
-.main-yourLibraryX-header * {
+   draw with "elevated"; give just those buttons a light glass fill. Scope it to the
+   buttons, not their containers: the search suggestions dropdown lives inside the
+   top bar and must keep the dense surface. */
+.Root__globalNav button,
+.main-yourLibraryX-header button {
   --background-elevated-base: var(--cg-fill) !important;
   --background-elevated-highlight: var(--cg-fill-hover) !important;
   --background-elevated-press: var(--cg-fill-press) !important;
@@ -266,6 +265,7 @@ body::after {
 .main-contextMenu-tippy,
 .tippy-box,
 [role="menu"],
+.Root__globalNav .main-actionBar-ActionBarContainer, /* search suggestions dropdown */
 .GenericModal {
   background-color: var(--cg-panel-strong) !important;
   backdrop-filter: blur(40px) saturate(1.5);
