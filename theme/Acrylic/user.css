@@ -1,0 +1,275 @@
+/* ==========================================================================
+   Acrylic: Windows 11 style frosted glass for Spotify (Spicetify theme)
+
+   Layers, bottom to top (the same recipe as Windows Acrylic material):
+     1. backdrop: current album art, heavily blurred + saturated (theme.js)
+     2. tint: dark luminosity wash
+     3. noise: very faint grain (~2-3%, like Windows), just enough to kill banding
+     4. panels: translucent "glass" surfaces with hairline borders
+   ========================================================================== */
+
+:root {
+  /* ---- Tweak these to taste ---- */
+  --acrylic-blur: 100px;
+  --acrylic-saturate: 1.8;
+  --acrylic-tint: rgba(30, 30, 30, 0.6);          /* wash over the album art */
+  --acrylic-noise-opacity: 0.025;                 /* 0 to disable grain */
+  --acrylic-panel: rgba(36, 36, 36, 0.34);        /* sidebar / main view / player */
+  --acrylic-panel-strong: rgba(44, 44, 44, 0.82); /* menus, popovers, dialogs */
+  --acrylic-fill: rgba(255, 255, 255, 0.06);      /* buttons, inputs (Fluent "control fill") */
+  --acrylic-fill-hover: rgba(255, 255, 255, 0.09);
+  --acrylic-fill-press: rgba(255, 255, 255, 0.04);
+  --acrylic-stroke: rgba(255, 255, 255, 0.07);
+  --acrylic-stroke-top: rgba(255, 255, 255, 0.11);
+  --acrylic-accent: #60cdff;
+  --acrylic-radius: 8px;
+
+  /* fallback backdrop before a track has loaded */
+  --acrylic-image: linear-gradient(135deg, #1b3a5c 0%, #2a2140 50%, #123a3a 100%);
+}
+
+/* ---------- Typography: Segoe UI Variable ---------- */
+body, input, button, .encore-text {
+  font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif !important;
+}
+h1, h2,
+.encore-text-headline-large,
+.encore-text-headline-medium,
+.encore-text-title-large {
+  font-family: "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif !important;
+  letter-spacing: -0.01em;
+}
+
+/* ---------- 1-3. Backdrop, tint, noise ---------- */
+html { background: #1c1c1c !important; }
+body { background: transparent !important; } /* must not paint over ::before */
+
+body::before,
+body::after {
+  content: "";
+  position: fixed;
+  pointer-events: none;
+  z-index: -1;
+}
+body::before {
+  inset: -20%;
+  background: var(--acrylic-image) center / cover no-repeat;
+  filter: blur(var(--acrylic-blur)) saturate(var(--acrylic-saturate));
+}
+body::after {
+  inset: 0;
+  background-color: var(--acrylic-tint);
+}
+/* grain sits on its own layer so its strength is independent of the tint */
+.Root__top-container::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: -1; /* later in tree order than body::after, so it lands on top of the tint */
+  opacity: var(--acrylic-noise-opacity);
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='256' height='256'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='2' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  background-size: 256px 256px;
+}
+.Root, .Root__top-container, #main {
+  background: transparent !important;
+}
+
+/* ---------- Spotify's own surface tokens -> translucent ---------- */
+.encore-dark-theme,
+.encore-dark-theme .encore-base-set {
+  --background-base: transparent;
+  --background-highlight: var(--acrylic-fill);
+  --background-press: var(--acrylic-fill-press);
+  /* "elevated" is used for round icon buttons (home, avatar, +) as well as menus;
+     keep it a light glass fill here, menus get an explicit strong surface below */
+  --background-elevated-base: var(--acrylic-fill);
+  --background-elevated-highlight: var(--acrylic-fill-hover);
+  --background-elevated-press: var(--acrylic-fill-press);
+  --background-tinted-base: rgba(255, 255, 255, 0.07);
+  --background-tinted-highlight: rgba(255, 255, 255, 0.11);
+  --background-tinted-press: rgba(255, 255, 255, 0.05);
+}
+
+/* ---------- 4. Glass panels ---------- */
+.Root__nav-bar,
+.Root__main-view,
+.Root__right-sidebar,
+.Root__now-playing-bar {
+  background-color: var(--acrylic-panel) !important;
+  border: 1px solid var(--acrylic-stroke);
+  border-top-color: var(--acrylic-stroke-top);
+  border-radius: var(--acrylic-radius) !important;
+}
+.Root__now-playing-bar {
+  margin: 0 8px 8px;
+}
+.Root__right-sidebar > *,
+.Root__nav-bar > *,
+.main-yourLibraryX-library,
+.main-nowPlayingBar-nowPlayingBar,
+.main-nowPlayingBar-container,
+.main-view-container,
+.main-view-container__scroll-node {
+  background: transparent !important;
+}
+
+/* ---------- Top bar ---------- */
+.Root__globalNav,
+.main-globalNav-searchSection {
+  background: transparent !important;
+}
+
+/* round buttons: home, avatar, library +/expand */
+.main-globalNav-link-icon,
+.main-userWidget-box,
+.main-topBar-button,
+.main-yourLibraryX-header button[class*="useDropTarget"] {
+  background-color: var(--acrylic-fill) !important;
+  box-shadow: inset 0 0 0 1px var(--acrylic-stroke);
+  transition: background-color 0.12s ease;
+}
+.main-globalNav-link-icon:hover,
+.main-userWidget-box:hover,
+.main-topBar-button:hover {
+  background-color: var(--acrylic-fill-hover) !important;
+}
+.main-globalNav-navLinkActive {
+  color: #fff !important;
+}
+
+/* search box: Fluent text field (fill, hairline, brighter bottom edge) */
+.main-globalNav-searchInputContainer input,
+.main-globalNav-searchInputWrapper {
+  background-color: var(--acrylic-fill) !important;
+  box-shadow: none !important;
+}
+.main-globalNav-searchInputContainer input {
+  border: 1px solid var(--acrylic-stroke) !important;
+  border-bottom-color: rgba(255, 255, 255, 0.2) !important;
+}
+.main-globalNav-searchInputContainer input:hover {
+  background-color: var(--acrylic-fill-hover) !important;
+}
+.main-globalNav-searchInputContainer input:focus {
+  background-color: rgba(30, 30, 30, 0.6) !important;
+  border-bottom: 2px solid var(--acrylic-accent) !important;
+  outline: none !important;
+}
+
+/* ---------- Windows 11 caption buttons (drawn by theme.js) ---------- */
+.acrylic-caption {
+  position: fixed;
+  top: 0;
+  right: 0;
+  z-index: 10000;
+  display: flex;
+  -webkit-app-region: no-drag;
+}
+.acrylic-caption-btn {
+  width: 46px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.85);
+  transition: background-color 0.1s linear;
+  -webkit-app-region: no-drag;
+}
+.acrylic-caption-btn svg {
+  width: 10px;
+  height: 10px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1;
+  shape-rendering: geometricPrecision;
+  pointer-events: none;
+}
+.acrylic-caption-btn:hover { background: rgba(255, 255, 255, 0.07); color: #fff; }
+.acrylic-caption-btn:active { background: rgba(255, 255, 255, 0.04); color: rgba(255, 255, 255, 0.7); }
+.acrylic-caption-close { border-top-right-radius: 0; }
+.acrylic-caption-close:hover { background: #c42b1c; color: #fff; }
+.acrylic-caption-close:active { background: #c83c31; color: rgba(255, 255, 255, 0.8); }
+
+/* ---------- Strip Spotify's opaque header gradients ---------- */
+.main-entityHeader-backgroundColor,
+.main-actionBarBackground-background,
+.main-home-homeHeader {
+  background: transparent !important;
+  background-image: none !important;
+}
+.main-entityHeader-overlay,
+.main-entityHeader-background {
+  opacity: 0.35;
+}
+/* sticky bars get their own frosted layer when they pin on scroll */
+.main-topBar-background,
+.main-home-filterChipsSection {
+  background-color: rgba(36, 36, 36, 0.55) !important;
+  background-image: none !important;
+  backdrop-filter: blur(30px) saturate(1.4);
+}
+
+/* ---------- Cards & rows: subtle Fluent "layer" fill ---------- */
+.main-card-card {
+  background-color: rgba(255, 255, 255, 0.035) !important;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.04);
+  transition: background-color 0.15s ease;
+}
+.main-card-card:hover {
+  background-color: rgba(255, 255, 255, 0.075) !important;
+}
+.main-trackList-trackListRow:hover,
+.main-yourLibraryX-listItem:hover {
+  background-color: var(--acrylic-fill) !important;
+}
+.main-trackList-trackListRow[aria-selected="true"],
+.main-trackList-selected {
+  background-color: rgba(255, 255, 255, 0.1) !important;
+}
+
+/* ---------- Menus, popovers, tooltips, dialogs: strong acrylic ---------- */
+.main-contextMenu-menu,
+.main-contextMenu-tippy,
+.tippy-box,
+[role="menu"],
+[role="listbox"],
+[role="dialog"]:not(.Root__cinema-view),
+.GenericModal {
+  background-color: var(--acrylic-panel-strong) !important;
+  backdrop-filter: blur(40px) saturate(1.5);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: var(--acrylic-radius) !important;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+}
+.main-contextMenu-menuItemButton { border-radius: 4px; }
+.main-contextMenu-menuItemButton:hover,
+.main-contextMenu-menuItemButton:focus {
+  background-color: rgba(255, 255, 255, 0.07) !important;
+}
+
+/* ---------- Accent: Windows 11 blue instead of Spotify green ---------- */
+.encore-dark-theme .encore-bright-accent-set {
+  --background-base: var(--acrylic-accent);
+  --background-highlight: #99ebff;
+  --background-press: #4cc2ff;
+  --background-elevated-base: #99ebff;
+  --background-elevated-highlight: #99ebff;
+  --background-elevated-press: #4cc2ff;
+  --background-tinted-base: var(--acrylic-accent);
+  --background-tinted-highlight: var(--acrylic-accent);
+  --text-base: #003d5c;
+}
+.encore-dark-theme {
+  --text-bright-accent: var(--acrylic-accent);
+  --essential-bright-accent: var(--acrylic-accent);
+}
+.x-progressBar-fillColor { background-color: var(--acrylic-accent) !important; }
+.x-progressBar-progressBarBg { background-color: rgba(255, 255, 255, 0.18) !important; }
+
+/* ---------- Scrollbars: thin overlay style ---------- */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.22); border-radius: 3px; }
+::-webkit-scrollbar-track { background: transparent; }
