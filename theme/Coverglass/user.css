@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Acrylic: Windows 11 style frosted glass for Spotify (Spicetify theme)
+   Coverglass: your album art behind Windows 11 style frosted glass (Spicetify theme)
 
    Layers, bottom to top (the same recipe as Windows Acrylic material):
      1. backdrop: current album art, heavily blurred + saturated (theme.js)
@@ -10,22 +10,22 @@
 
 :root {
   /* ---- Tweak these to taste ---- */
-  --acrylic-blur: 100px;
-  --acrylic-saturate: 1.8;
-  --acrylic-tint: rgba(30, 30, 30, 0.6);          /* wash over the album art */
-  --acrylic-noise-opacity: 0.025;                 /* 0 to disable grain */
-  --acrylic-panel: rgba(36, 36, 36, 0.34);        /* sidebar / main view / player */
-  --acrylic-panel-strong: rgba(44, 44, 44, 0.82); /* menus, popovers, dialogs */
-  --acrylic-fill: rgba(255, 255, 255, 0.06);      /* buttons, inputs (Fluent "control fill") */
-  --acrylic-fill-hover: rgba(255, 255, 255, 0.09);
-  --acrylic-fill-press: rgba(255, 255, 255, 0.04);
-  --acrylic-stroke: rgba(255, 255, 255, 0.05);    /* panel hairline */
-  --acrylic-stroke-top: rgba(255, 255, 255, 0.08);
-  --acrylic-accent: #60cdff;
-  --acrylic-radius: 8px;
+  --cg-blur: 100px;
+  --cg-saturate: 1.8;
+  --cg-tint: rgba(30, 30, 30, 0.6);          /* wash over the album art */
+  --cg-noise-opacity: 0.025;                 /* 0 to disable grain */
+  --cg-panel: rgba(36, 36, 36, 0.34);        /* sidebar / main view / player */
+  --cg-panel-strong: rgba(44, 44, 44, 0.82); /* menus, popovers, dialogs */
+  --cg-fill: rgba(255, 255, 255, 0.06);      /* buttons, inputs (Fluent "control fill") */
+  --cg-fill-hover: rgba(255, 255, 255, 0.09);
+  --cg-fill-press: rgba(255, 255, 255, 0.04);
+  --cg-stroke: rgba(255, 255, 255, 0.05);    /* panel hairline */
+  --cg-stroke-top: rgba(255, 255, 255, 0.08);
+  --cg-accent: #60cdff;
+  --cg-radius: 8px;
 
   /* fallback backdrop before a track has loaded */
-  --acrylic-image: linear-gradient(135deg, #1b3a5c 0%, #2a2140 50%, #123a3a 100%);
+  --cg-image: linear-gradient(135deg, #1b3a5c 0%, #2a2140 50%, #123a3a 100%);
 }
 
 /* ---------- Typography: Segoe UI Variable ---------- */
@@ -53,12 +53,12 @@ body::after {
 }
 body::before {
   inset: -20%;
-  background: var(--acrylic-image) center / cover no-repeat;
-  filter: blur(var(--acrylic-blur)) saturate(var(--acrylic-saturate));
+  background: var(--cg-image) center / cover no-repeat;
+  filter: blur(var(--cg-blur)) saturate(var(--cg-saturate));
 }
 body::after {
   inset: 0;
-  background-color: var(--acrylic-tint);
+  background-color: var(--cg-tint);
 }
 /* grain sits on its own layer so its strength is independent of the tint */
 .Root__top-container::before {
@@ -67,7 +67,7 @@ body::after {
   inset: 0;
   pointer-events: none;
   z-index: -1; /* later in tree order than body::after, so it lands on top of the tint */
-  opacity: var(--acrylic-noise-opacity);
+  opacity: var(--cg-noise-opacity);
   background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='256' height='256'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='2' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
   background-size: 256px 256px;
 }
@@ -79,13 +79,13 @@ body::after {
 .encore-dark-theme,
 .encore-dark-theme .encore-base-set {
   --background-base: transparent;
-  --background-highlight: var(--acrylic-fill);
-  --background-press: var(--acrylic-fill-press);
+  --background-highlight: var(--cg-fill);
+  --background-press: var(--cg-fill-press);
   /* "elevated" is used for round icon buttons (home, avatar, +) as well as menus;
      keep it a light glass fill here, menus get an explicit strong surface below */
-  --background-elevated-base: var(--acrylic-fill);
-  --background-elevated-highlight: var(--acrylic-fill-hover);
-  --background-elevated-press: var(--acrylic-fill-press);
+  --background-elevated-base: var(--cg-fill);
+  --background-elevated-highlight: var(--cg-fill-hover);
+  --background-elevated-press: var(--cg-fill-press);
   --background-tinted-base: rgba(255, 255, 255, 0.07);
   --background-tinted-highlight: rgba(255, 255, 255, 0.11);
   --background-tinted-press: rgba(255, 255, 255, 0.05);
@@ -96,10 +96,10 @@ body::after {
 .Root__main-view,
 .Root__right-sidebar,
 .Root__now-playing-bar {
-  background-color: var(--acrylic-panel) !important;
-  border: 1px solid var(--acrylic-stroke);
-  border-top-color: var(--acrylic-stroke-top);
-  border-radius: var(--acrylic-radius) !important;
+  background-color: var(--cg-panel) !important;
+  border: 1px solid var(--cg-stroke);
+  border-top-color: var(--cg-stroke-top);
+  border-radius: var(--cg-radius) !important;
 }
 .Root__now-playing-bar {
   margin: 0 8px 8px;
@@ -124,14 +124,14 @@ body::after {
 .main-globalNav-link-icon,
 .main-userWidget-box,
 .main-topBar-button {
-  background-color: var(--acrylic-fill) !important;
+  background-color: var(--cg-fill) !important;
   box-shadow: none !important;
   transition: background-color 0.12s ease;
 }
 .main-globalNav-link-icon:hover,
 .main-userWidget-box:hover,
 .main-topBar-button:hover {
-  background-color: var(--acrylic-fill-hover) !important;
+  background-color: var(--cg-fill-hover) !important;
 }
 .main-globalNav-navLinkActive {
   color: #fff !important;
@@ -143,13 +143,13 @@ body::after {
   box-shadow: none !important;
 }
 .main-globalNav-searchInputContainer input {
-  background-color: var(--acrylic-fill) !important;
+  background-color: var(--cg-fill) !important;
   border: 0 !important;
   box-shadow: none !important;
   transition: background-color 0.12s ease, box-shadow 0.12s ease;
 }
 .main-globalNav-searchInputContainer input:hover {
-  background-color: var(--acrylic-fill-hover) !important;
+  background-color: var(--cg-fill-hover) !important;
 }
 .main-globalNav-searchInputContainer input:focus {
   background-color: rgba(30, 30, 30, 0.55) !important;
@@ -158,7 +158,7 @@ body::after {
 }
 
 /* ---------- Windows 11 caption buttons (drawn by theme.js) ---------- */
-.acrylic-caption {
+.cg-caption {
   position: fixed;
   top: 0;
   right: 0;
@@ -166,7 +166,7 @@ body::after {
   display: flex;
   -webkit-app-region: no-drag;
 }
-.acrylic-caption-btn {
+.cg-caption-btn {
   width: 46px;
   height: 40px;
   display: grid;
@@ -178,7 +178,7 @@ body::after {
   transition: background-color 0.1s linear;
   -webkit-app-region: no-drag;
 }
-.acrylic-caption-btn svg {
+.cg-caption-btn svg {
   width: 10px;
   height: 10px;
   fill: none;
@@ -187,11 +187,11 @@ body::after {
   shape-rendering: geometricPrecision;
   pointer-events: none;
 }
-.acrylic-caption-btn:hover { background: rgba(255, 255, 255, 0.07); color: #fff; }
-.acrylic-caption-btn:active { background: rgba(255, 255, 255, 0.04); color: rgba(255, 255, 255, 0.7); }
-.acrylic-caption-close { border-top-right-radius: 0; }
-.acrylic-caption-close:hover { background: #c42b1c; color: #fff; }
-.acrylic-caption-close:active { background: #c83c31; color: rgba(255, 255, 255, 0.8); }
+.cg-caption-btn:hover { background: rgba(255, 255, 255, 0.07); color: #fff; }
+.cg-caption-btn:active { background: rgba(255, 255, 255, 0.04); color: rgba(255, 255, 255, 0.7); }
+.cg-caption-close { border-top-right-radius: 0; }
+.cg-caption-close:hover { background: #c42b1c; color: #fff; }
+.cg-caption-close:active { background: #c83c31; color: rgba(255, 255, 255, 0.8); }
 
 /* ---------- Strip Spotify's opaque header gradients ---------- */
 .main-entityHeader-backgroundColor,
@@ -223,7 +223,7 @@ body::after {
 }
 .main-trackList-trackListRow:hover,
 .main-yourLibraryX-listItem:hover {
-  background-color: var(--acrylic-fill) !important;
+  background-color: var(--cg-fill) !important;
 }
 .main-trackList-trackListRow[aria-selected="true"],
 .main-trackList-selected {
@@ -237,10 +237,10 @@ body::after {
 .main-contextMenu-tippy,
 .tippy-box,
 .GenericModal {
-  background-color: var(--acrylic-panel-strong) !important;
+  background-color: var(--cg-panel-strong) !important;
   backdrop-filter: blur(40px) saturate(1.5);
   border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: var(--acrylic-radius) !important;
+  border-radius: var(--cg-radius) !important;
   box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
 }
 .main-contextMenu-menuItemButton { border-radius: 4px; }
@@ -251,21 +251,21 @@ body::after {
 
 /* ---------- Accent: Windows 11 blue instead of Spotify green ---------- */
 .encore-dark-theme .encore-bright-accent-set {
-  --background-base: var(--acrylic-accent);
+  --background-base: var(--cg-accent);
   --background-highlight: #99ebff;
   --background-press: #4cc2ff;
   --background-elevated-base: #99ebff;
   --background-elevated-highlight: #99ebff;
   --background-elevated-press: #4cc2ff;
-  --background-tinted-base: var(--acrylic-accent);
-  --background-tinted-highlight: var(--acrylic-accent);
+  --background-tinted-base: var(--cg-accent);
+  --background-tinted-highlight: var(--cg-accent);
   --text-base: #003d5c;
 }
 .encore-dark-theme {
-  --text-bright-accent: var(--acrylic-accent);
-  --essential-bright-accent: var(--acrylic-accent);
+  --text-bright-accent: var(--cg-accent);
+  --essential-bright-accent: var(--cg-accent);
 }
-.x-progressBar-fillColor { background-color: var(--acrylic-accent) !important; }
+.x-progressBar-fillColor { background-color: var(--cg-accent) !important; }
 .x-progressBar-progressBarBg { background-color: rgba(255, 255, 255, 0.18) !important; }
 
 /* ---------- Scrollbars: thin overlay style ---------- */

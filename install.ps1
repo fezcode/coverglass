@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-  Installs the Acrylic Spotify theme (Windows 11 frosted glass) via Spicetify.
+  Installs Coverglass, a Spicetify theme for Spotify: your album art behind Windows 11 style frosted glass.
 
 .DESCRIPTION
   1. Finds the Spotify desktop app (the spotify.com installer; the Microsoft Store build can't be themed).
@@ -25,7 +25,7 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
-$ThemeName = 'Acrylic'
+$ThemeName = 'Coverglass'
 $MinSpicetify = [version]'2.36.0'   # older releases can't patch Spotify 1.2.x/1.3.x
 $ThemeSource = Join-Path $PSScriptRoot "theme\$ThemeName"
 
@@ -55,7 +55,7 @@ function Install-Spicetify {
   $dest = Join-Path $env:LOCALAPPDATA 'spicetify'
   Write-Step "Downloading the latest Spicetify to $dest"
   [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
-  $release = Invoke-RestMethod 'https://api.github.com/repos/spicetify/cli/releases/latest' -Headers @{ 'User-Agent' = 'acrylic-theme-installer' }
+  $release = Invoke-RestMethod 'https://api.github.com/repos/spicetify/cli/releases/latest' -Headers @{ 'User-Agent' = 'coverglass-installer' }
   $arch = switch ($env:PROCESSOR_ARCHITECTURE) { 'ARM64' { 'arm64' } 'x86' { 'x32' } default { 'x64' } }
   $asset = $release.assets | Where-Object { $_.name -like "spicetify-*-windows-$arch.zip" } | Select-Object -First 1
   if (-not $asset) { Fail "no Windows $arch build in Spicetify $($release.tag_name)" }
@@ -136,5 +136,5 @@ if (-not $backupVersion -or -not $backupVersion.StartsWith($spotifyVersion)) {
 }
 
 Write-Host ''
-Write-Host "Acrylic installed. Tweak $themeDest\user.css (variables at the top), then run:" -ForegroundColor Green
+Write-Host "Coverglass installed. Tweak $themeDest\user.css (variables at the top), then run:" -ForegroundColor Green
 Write-Host "    & '$Spicetify' apply"

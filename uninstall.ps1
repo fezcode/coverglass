@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-  Removes the Acrylic theme and restores vanilla Spotify. Spicetify itself is left installed.
+  Removes the Coverglass theme and restores vanilla Spotify. Spicetify itself is left installed.
 
 .EXAMPLE
   powershell -ExecutionPolicy Bypass -File .\uninstall.ps1
@@ -18,7 +18,7 @@ if (-not $Spicetify) {
 }
 
 $configPath = ((& $Spicetify -c) | Select-Object -Last 1).Trim()
-$themeDir = Join-Path (Split-Path $configPath -Parent) 'Themes\Acrylic'
+$themeDir = Join-Path (Split-Path $configPath -Parent) 'Themes\Coverglass'
 
 $ErrorActionPreference = 'Continue'   # spicetify logs to stderr; don't let PS 5.1 treat that as fatal
 

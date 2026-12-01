@@ -1,10 +1,10 @@
-// Acrylic theme for Spicetify
+// Coverglass theme for Spicetify
 //  - feeds the current album art into the blurred backdrop layer
 //  - replaces Spotify's native (opaque) caption buttons with Windows 11 style ones
-(function acrylic() {
+(function coverglass() {
   const P = window.Spicetify && Spicetify.Platform;
   if (!P || !Spicetify.Player || !Spicetify.Player.data || !document.querySelector(".Root__top-container")) {
-    setTimeout(acrylic, 300);
+    setTimeout(coverglass, 300);
     return;
   }
 
@@ -22,11 +22,11 @@
     const meta = Spicetify.Player.data?.item?.metadata || {};
     const url = toHttp(meta.image_xlarge_url || meta.image_large_url || meta.image_url);
     if (!url) {
-      root.style.removeProperty("--acrylic-image");
+      root.style.removeProperty("--cg-image");
       return;
     }
     const img = new Image(); // preload so the swap doesn't flash
-    img.onload = () => root.style.setProperty("--acrylic-image", `url("${url}")`);
+    img.onload = () => root.style.setProperty("--cg-image", `url("${url}")`);
     img.src = url;
   }
 
@@ -53,11 +53,11 @@
   };
 
   const bar = document.createElement("div");
-  bar.className = "acrylic-caption";
+  bar.className = "cg-caption";
   bar.innerHTML = `
-    <button class="acrylic-caption-btn" data-act="min" aria-label="Minimize">${icon.min}</button>
-    <button class="acrylic-caption-btn" data-act="max" aria-label="Maximize">${icon.max}</button>
-    <button class="acrylic-caption-btn acrylic-caption-close" data-act="close" aria-label="Close">${icon.close}</button>`;
+    <button class="cg-caption-btn" data-act="min" aria-label="Minimize">${icon.min}</button>
+    <button class="cg-caption-btn" data-act="max" aria-label="Maximize">${icon.max}</button>
+    <button class="cg-caption-btn cg-caption-close" data-act="close" aria-label="Close">${icon.close}</button>`;
   document.body.appendChild(bar);
 
   const maxBtn = bar.querySelector('[data-act="max"]');
@@ -81,9 +81,26 @@
   } catch {}
   win.getWindowState({}).then((m) => m?.state && reflect(m.state)).catch(() => {});
 
+  // Even with its buttons hidden, Spotify's native window keeps answering Windows'
+  // hit-test with HTMINBUTTON/HTMAXBUTTON/HTCLOSE over the top-right corner, sized by the
+  // "titlebar height" (64px x zoom). Windows then handles the mouse there itself and the
+  // page never sees hover. Pinning that height to 1px turns the corner back into page
+  // content. Spotify re-sends the height on startup and zoom changes, so wrap the setter.
+  // (Window dragging is unaffected: it comes from the page's -webkit-app-region areas.)
+  const CAPTION_HIT_HEIGHT = 1;
+  const pinTitlebar = () => {
+    const origUpdate = ui.updateTitlebarHeight?.bind(ui);
+    if (!origUpdate) return;
+    ui.updateTitlebarHeight = (msg, ...rest) => origUpdate({ ...msg, height: CAPTION_HIT_HEIGHT }, ...rest);
+    ui.updateTitlebarHeight({ height: CAPTION_HIT_HEIGHT }).catch(() => {});
+  };
+
   // Only hide the native buttons once ours are on screen.
   ui.setButtonsVisibility({ showButtons: false }).then(
-    () => root.classList.add("acrylic-custom-caption"),
+    () => {
+      root.classList.add("cg-custom-caption");
+      pinTitlebar();
+    },
     () => bar.remove()
   );
 })();
