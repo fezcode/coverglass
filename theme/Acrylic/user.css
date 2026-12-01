@@ -19,8 +19,8 @@
   --acrylic-fill: rgba(255, 255, 255, 0.06);      /* buttons, inputs (Fluent "control fill") */
   --acrylic-fill-hover: rgba(255, 255, 255, 0.09);
   --acrylic-fill-press: rgba(255, 255, 255, 0.04);
-  --acrylic-stroke: rgba(255, 255, 255, 0.07);
-  --acrylic-stroke-top: rgba(255, 255, 255, 0.11);
+  --acrylic-stroke: rgba(255, 255, 255, 0.05);    /* panel hairline */
+  --acrylic-stroke-top: rgba(255, 255, 255, 0.08);
   --acrylic-accent: #60cdff;
   --acrylic-radius: 8px;
 
@@ -120,13 +120,12 @@ body::after {
   background: transparent !important;
 }
 
-/* round buttons: home, avatar, library +/expand */
+/* round buttons: home, avatar (library +/…/expand pick up the fill via --background-elevated-base) */
 .main-globalNav-link-icon,
 .main-userWidget-box,
-.main-topBar-button,
-.main-yourLibraryX-header button[class*="useDropTarget"] {
+.main-topBar-button {
   background-color: var(--acrylic-fill) !important;
-  box-shadow: inset 0 0 0 1px var(--acrylic-stroke);
+  box-shadow: none !important;
   transition: background-color 0.12s ease;
 }
 .main-globalNav-link-icon:hover,
@@ -138,22 +137,23 @@ body::after {
   color: #fff !important;
 }
 
-/* search box: Fluent text field (fill, hairline, brighter bottom edge) */
-.main-globalNav-searchInputContainer input,
+/* search box: one borderless pill (the wrapper behind it is rectangular, keep it clear) */
 .main-globalNav-searchInputWrapper {
-  background-color: var(--acrylic-fill) !important;
+  background: transparent !important;
   box-shadow: none !important;
 }
 .main-globalNav-searchInputContainer input {
-  border: 1px solid var(--acrylic-stroke) !important;
-  border-bottom-color: rgba(255, 255, 255, 0.2) !important;
+  background-color: var(--acrylic-fill) !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  transition: background-color 0.12s ease, box-shadow 0.12s ease;
 }
 .main-globalNav-searchInputContainer input:hover {
   background-color: var(--acrylic-fill-hover) !important;
 }
 .main-globalNav-searchInputContainer input:focus {
-  background-color: rgba(30, 30, 30, 0.6) !important;
-  border-bottom: 2px solid var(--acrylic-accent) !important;
+  background-color: rgba(30, 30, 30, 0.55) !important;
+  box-shadow: inset 0 0 0 1px rgba(96, 205, 255, 0.55) !important;
   outline: none !important;
 }
 
@@ -231,12 +231,11 @@ body::after {
 }
 
 /* ---------- Menus, popovers, tooltips, dialogs: strong acrylic ---------- */
+/* Only real floating surfaces: role="listbox"/"dialog" are also used by inline
+   chip rows and panels, which must stay flat. */
 .main-contextMenu-menu,
 .main-contextMenu-tippy,
 .tippy-box,
-[role="menu"],
-[role="listbox"],
-[role="dialog"]:not(.Root__cinema-view),
 .GenericModal {
   background-color: var(--acrylic-panel-strong) !important;
   backdrop-filter: blur(40px) saturate(1.5);
